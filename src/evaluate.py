@@ -1,7 +1,7 @@
 import keras
 import numpy as np
 
-from data import load_data
+from data import load_data, read_labels
 
 THRESHOLD = 0.5  # A score at or above this counts as a cliff
 
@@ -40,6 +40,22 @@ def main():
     print(f"Recall:    {recall:.3f}")
     print(f"F1:        {f1:.3f}")
     print(f"Missed cliffs: {fn}")
+
+
+    
+
+    # Match each score to its picture's file name
+    paths, _ = read_labels("test")
+
+    print("\nMissed cliffs (really a cliff, but it said no cliff):")
+    for path, is_cliff, score in zip(paths, labels, all_scores):
+        if is_cliff and score < THRESHOLD:
+            print(f"  {path}  score={score:.3f}")
+
+    print("\nFalse alarms (no cliff, but it said cliff):")
+    for path, is_cliff, score in zip(paths, labels, all_scores):
+        if not is_cliff and score >= THRESHOLD:
+            print(f"  {path}  score={score:.3f}")
 
 
 if __name__ == "__main__":

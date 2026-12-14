@@ -8,11 +8,15 @@ def build_model():
     # The input is one color image: 224 x 224 pixels with 3 colors
     inputs = keras.Input(shape=(IMAGE_SIZE, IMAGE_SIZE, 3))
 
-    # MobileNetV2 expects pixel values from -1 to 1, not 0 to 255
-    x = keras.layers.Rescaling(1 / 127.5, offset=-1)(inputs)
+    # Randomly change training pictures so the model sees more variety
+    x = keras.layers.RandomFlip("horizontal")(inputs)
+    x = keras.layers.RandomRotation(0.05)(x)
+    x = keras.layers.RandomBrightness(0.2)(x)
+    x = keras.layers.RandomContrast(0.2)(x)
 
     # Load the pretrained model without its original final layer
-    base = keras.applications.MobileNetV2(
+    # (EfficientNet does its own pixel scaling, so no Rescaling line)
+    base = keras.applications.EfficientNetB0(
         input_shape=(IMAGE_SIZE, IMAGE_SIZE, 3),
         include_top=False,
         weights="imagenet",
