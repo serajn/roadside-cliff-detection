@@ -3,7 +3,7 @@ import keras
 from data import load_data, read_labels
 from model import build_model
 
-EPOCHS = 10
+EPOCHS = 20
 
 def get_class_weights():
     """Make cliffs count more, since there are fewer of them."""
@@ -27,13 +27,14 @@ def main():
         metrics=["accuracy", keras.metrics.Recall(name="recall")],
     )
 
-    # Train the model
+       # Save the round with the lowest val loss, not just the last round
+    best = keras.callbacks.ModelCheckpoint(
+        "models/practice_classifier.keras",
+        monitor="val_loss",
+        save_best_only=True,
+    )
     model.fit(train_data, validation_data=val_data, epochs=EPOCHS,
-              class_weight=get_class_weights())
-    # Save the trained model
-    model.save("models/practice_classifier.keras")
-    print("Model saved!")
-
+              class_weight=get_class_weights(), callbacks=[best])
 
 if __name__ == "__main__":
     main()
